@@ -3,57 +3,71 @@
 # MunichWays: So einfach wie Radfahren
 
 MunichWays ist eine ehrenamtliche Bürgerinitiative und Mobilitätsgruppe bei
-[Green City e. V.](https://www.greencity.de). Wir dokumentieren seit 2017 das
-Radwegenetz in und um München, machen das **RadlVorrang-Netz** sichtbar und
-setzen uns dafür ein, dass diese Routen beim Ausbau der Radinfrastruktur
-Vorrang bekommen. Alle unsere Lösungen sind kostenlos und Open Source.
+[Green City e. V.](https://www.greencity.de). Wir zeigen, wie angenehm oder
+stressig sich Wege mit dem Rad fahren lassen, planen Radrouten danach und
+setzen uns für das **RadlVorrang-Netz** in München ein. Alle Lösungen sind
+kostenlos, Open Source und beruhen auf
+[OpenStreetMap](https://www.munichways.de/osm/).
 
-*English: MunichWays is a volunteer initiative in Munich. We map the quality of
-cycling routes, publish them as open data, and offer a free app and a bike
-route planner (RadlNavi). Contributions are welcome, see "Mitmachen" below.*
+*English: MunichWays is a volunteer initiative in Munich. Based on OpenStreetMap,
+we rate how comfortable streets are for cycling, show this on a map and plan bike
+routes with it: worldwide in basic form, in Bavaria with our own criteria, in
+Munich with extra details. Free app and web route planner (RadlNavi).
+Contributions are welcome, see "Mitmachen" below.*
 
 ## Was wir anbieten
 
 | Lösung | Was sie für Radfahrende tut | Wo |
 |---|---|---|
-| **MunichWays App** (Android, iOS) | Karte mit dem bewerteten Radwegenetz, Routenplanung mit RadlNavi, Sprachnavigation, Trinkwasser, Toiletten, Reparaturstationen | [munichways.de/app](https://www.munichways.de/app/) |
-| **RadlNavi** (Web) | Routenplaner im Browser, der gut bewertete Radwege bevorzugt (Varianten Standard, Direkt, Entdecken) | [radlnavi.munichways.de](https://radlnavi.munichways.de) |
-| **Karten und Daten** | RadlVorrang-Netz und Bewertung jedes Wegs (Ampelfarben), als Karten auf der Website und als offene GeoJSON-Dateien | [munichways.de/unsere-karten](https://www.munichways.de/unsere-karten/) |
+| **RadlNavi** (Web) | Radkarte in Ampelfarben und Routenplaner, der angenehme Wege bevorzugt (Standard, Direkt, Entdecken) | [radlnavi.munichways.de](https://radlnavi.munichways.de) |
+| **MunichWays App** (Android, iOS) | Dieselbe Karte und Routen mit Sprachnavigation, dazu Trinkwasser, Toiletten, Reparaturstationen | [munichways.de/app](https://www.munichways.de/app/) |
+| **Karten und offene Daten** | Karten auf der Website, GeoJSON-Dateien zum Weiterverwenden | [munichways.de/unsere-karten](https://www.munichways.de/unsere-karten/) |
 
-Die Grundlage ist die **Masterliste**: eine Tabelle, in der wir Strecken
-bewerten (Farbe, Ausbaustatus, RadlVorrang-Route). Sie wird mit
-[OpenStreetMap](https://www.munichways.de/osm/) verknüpft, wo Ehrenamtliche
-zusätzlich das Tag `class:bicycle` pflegen.
+## Drei Ebenen: weltweit, Bayern, München
+
+| Gebiet | Radkarte | Routing | Datenbasis |
+|---|---|---|---|
+| **Weltweit** | Basis-Färbung nach Art und Oberfläche des Wegs | [BRouter](https://brouter.de/brouter/) | OpenStreetMap |
+| **Bayern** | Bewertung nach den MunichWays-Kriterien: zuerst das OSM-Tag `class:bicycle`, sonst die [MunichWays Formel](https://radlnavi.munichways.de/formel/) | eigenes Routing mit OSRM | OpenStreetMap inkl. `class:bicycle` |
+| **München** | zusätzliche Details: RadlVorrang-Routen, Fotos, Forderungen, Planungsstand, Geheimtipps | wie Bayern, Geheimtipps fließen ins Entdecken-Routing ein | zusätzlich die **Masterliste** (optional) |
+
+Grundlage ist überall OpenStreetMap. Die Bewertung pflegen Ehrenamtliche
+direkt dort über `class:bicycle`
+([Anleitung](https://github.com/MunichWays/OSM/wiki/How-To-OSM-Erg%C3%A4nzen)).
+Die Masterliste, eine Tabelle von MunichWays, ergänzt nur noch für München
+Details, Forderungen und Plandaten.
 
 ## Wie die Teile zusammenhängen
 
 ```mermaid
 flowchart LR
-  ML["Masterliste<br/>(Google Sheet)"] --> MLA
-  OSM["OpenStreetMap<br/>(class:bicycle)"] --> MLA
-  MLA["masterliste<br/>GitHub Actions, So."] -->|V20 + happy_bike_level| WS
-  WS["Webspace munichways.de/App<br/>(Host Europe)"] --> EXP
-  EXP["radlvorrangnetz-export<br/>GitHub Actions"] -->|Karten-Dateien, POIs| WS
-  OSM --> RN
-  WS -->|V20 Geheimtipps| RN
-  RN["RadlNavi<br/>Google Cloud Run"] --> WEB["radlnavi.munichways.de"]
-  WS --> APP["MunichWays App<br/>Android / iOS"]
-  RN -->|Routing-API| APP
+  OSM["OpenStreetMap<br/>inkl. class:bicycle"] --> RN
+  RN["RadlNavi<br/>Google Cloud Run<br/>Bewertungskarte + OSRM (Bayern)"] --> WEB["radlnavi.munichways.de"]
+  RN -->|Routen, Radkarte| APP["MunichWays App<br/>Android / iOS"]
+  BR["BRouter<br/>(außerhalb Bayerns)"] --> WEB
+  BR --> APP
+  ML["Masterliste<br/>(nur München, optional)"] --> MLA["masterliste<br/>GitHub Actions"]
+  OSM --> MLA
+  MLA -->|V20 Details| WS["Webspace munichways.de/App<br/>(Host Europe)"]
+  WS --> RN
+  WS --> APP
+  WS --> EXP["radlvorrangnetz-export<br/>Karten, POIs"]
+  OSM -->|POIs| EXP
+  EXP --> WS
 ```
 
 ## Wo läuft was
 
 | Komponente | Repository | Technik | Läuft auf |
 |---|---|---|---|
-| Masterliste (Bewertung) | – | Google Sheet | Google Drive von MunichWays |
-| Masterliste-Werkzeug und GeoJSON-Export | [masterliste](https://github.com/MunichWays/masterliste) | Node.js, OpenLayers | lokal im Browser; Export jeden Sonntag per GitHub Actions nach Webspace und Google Drive |
+| RadlNavi Web, API, Routing und Bewertungskarte | [munichways-radlnavi](https://github.com/MunichWays/munichways-radlnavi) | React, Python (FastAPI), OSRM | Google Cloud Run (`europe-west3`), Karte und Routing-Graph für Bayern wöchentlich neu per Cloud Build |
+| MunichWays App | [munich-ways-app](https://github.com/MunichWays/munich-ways-app) | Flutter (Dart) | Google Play, App Store; Release per GitHub Actions |
+| Masterliste München (optional): Mapping-Werkzeug und GeoJSON-Export | [masterliste](https://github.com/MunichWays/masterliste) | Node.js, OpenLayers; Tabelle in Google Sheets | lokal im Browser; Export jeden Sonntag per GitHub Actions nach Webspace und Google Drive |
 | Karten-Dateien und POIs | [radlvorrangnetz-export](https://github.com/MunichWays/radlvorrangnetz-export) | Python, GeoPandas | GitHub Actions (sonntags Karten, montags POIs) nach Webspace `App/` |
 | Webspace und Website | – | WordPress, Dateiablage `munichways.de/App/` | Host Europe Webhosting |
-| RadlNavi Web, API und Routing | [munichways-radlnavi](https://github.com/MunichWays/munichways-radlnavi) | React, Python (FastAPI), OSRM | Google Cloud Run (`europe-west3`), Kartenbau wöchentlich per Cloud Build |
-| MunichWays App | [munich-ways-app](https://github.com/MunichWays/munich-ways-app) | Flutter (Dart) | Google Play, App Store; Release per GitHub Actions |
 
-Externe Dienste der App: Kartenkacheln von OpenFreeMap, Adresssuche über
-Geoapify und Nominatim, BRouter als Ausweich-Routing, Fotos über Mapillary.
+Externe Dienste: Hintergrundkarte von OpenFreeMap, Routing außerhalb Bayerns
+über BRouter, Adresssuche über Geoapify und Nominatim, Fotos über Mapillary.
 
 ## Mitmachen
 
