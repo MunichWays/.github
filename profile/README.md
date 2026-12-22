@@ -87,7 +87,7 @@ auch für ein paar Wochen oder Monate:
 | [OSM](https://github.com/MunichWays/OSM) | Wiki und Skripte zum OSM-Mapping |
 | [bike-infrastructure](https://github.com/MunichWays/bike-infrastructure) | Gute Beispiele für Radinfrastruktur ([Website](https://www.munichways.de/infrastruktur-elemente/)) |
 | [tempo-30-potenzialanalyse](https://github.com/MunichWays/tempo-30-potenzialanalyse) | Analyse |
-| [Carto](https://github.com/MunichWays/Carto), [daten](https://github.com/MunichWays/daten), [QGIS](https://github.com/MunichWays/QGIS), [radlnavi](https://github.com/MunichWays/radlnavi) | Historisch: Carto ist seit 2026 durch masterliste und radlvorrangnetz-export ersetzt, `radlnavi` durch `munichways-radlnavi` |
+| [Carto](https://github.com/MunichWays/Carto), [daten](https://github.com/MunichWays/daten), [QGIS](https://github.com/MunichWays/QGIS), [radlnavi](https://github.com/MunichWays/radlnavi) | **Archiviert** (nur noch lesbar, seit Dezember 2026): Carto ist durch masterliste und radlvorrangnetz-export ersetzt, `radlnavi` durch `munichways-radlnavi`, daten und QGIS sind alte Test- und How-To-Sammlungen |
 
 GeoJSON-Downloads: [Google Drive, RadlVorrang-Netz/Download](https://drive.google.com/drive/folders/1u4Q1dyMuB1n0j2_YgQxiK_xfLVC1VYE9?usp=sharing)
 
